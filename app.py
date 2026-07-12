@@ -19,7 +19,10 @@ from paddleocr import PaddleOCR
 from sentence_transformers import SentenceTransformer, util
 
 app = Flask(__name__)
-app.secret_key = "ai_evaluation_secret_key"
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "ai_evaluation_secret_key"
+)
 # =========================
 # Email Configuration
 # =========================
