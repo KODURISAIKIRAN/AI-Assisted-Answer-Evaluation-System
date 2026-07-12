@@ -73,22 +73,27 @@ def delete_old_files():
 if not os.path.exists(UPLOAD_FOLDER):
     os.makedirs(UPLOAD_FOLDER)
 
-print("Loading OCR...")
+ocr = None
+similarity_model = None
 
-ocr = PaddleOCR(
-    use_angle_cls=True,
-    lang="en"
-)
 
-print("OCR Ready!")
+def load_models():
+    global ocr, similarity_model
 
-print("Loading Similarity Model...")
+    if ocr is None:
+        print("Loading OCR...")
+        ocr = PaddleOCR(
+            use_angle_cls=True,
+            lang="en"
+        )
+        print("OCR Ready!")
 
-similarity_model = SentenceTransformer(
-    "all-mpnet-base-v2"
-)
-
-print("Similarity Model Ready!")
+    if similarity_model is None:
+        print("Loading Similarity Model...")
+        similarity_model = SentenceTransformer(
+            "all-mpnet-base-v2"
+        )
+        print("Similarity Model Ready!")
 conn = sqlite3.connect(
     "evaluation.db",
     check_same_thread=False
@@ -2070,6 +2075,7 @@ def home():
         return "Access Denied"
     
     if request.method == "POST":
+        load_models()
         delete_old_files()
         # =========================
         # Student Details
